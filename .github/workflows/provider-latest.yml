@@ -1,0 +1,123 @@
+name: provider-latest
+
+# Runs every module's tests against the newest published harleypig/mxroute
+# provider the modules' `>= x` constraints allow, so a provider release that
+# breaks a module is caught without waiting for an unrelated PR. ci.yml's
+# required checks are left alone; this workflow gates nothing.
+#
+# Scheduled workflows run only from the default branch, and in a public
+# repository GitHub disables them after 60 days with no repository activity.
+# Re-enable from the Actions tab if that happens.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/provider-latest.yml
+
+permissions:
+  contents: read
+
+env:
+  # Same pin as ci.yml: only the provider floats here, never Terraform.
+  TERRAFORM_VERSION: "1.14.0"
+  ISSUE_TITLE: "Scheduled run against the latest provider failed"
+
+jobs:
+  test:
+    name: test against latest provider
+    runs-on: ubuntu-latest
+    outputs:
+      failed: ${{ steps.loop.outputs.failed }}
+      provider: ${{ steps.loop.outputs.provider }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+
+      # Every module runs even after one fails, so the report names all of
+      # them; the next step turns any failure into a red job.
+      - name: init -upgrade + validate + test each module
+        id: loop
+        run: |
+          set -uo pipefail
+          failed=()
+          provider=""
+
+          for m in modules/*/; do
+            echo "::group::$m"
+
+            if terraform -chdir="$m" init -input=false -upgrade \
+              && terraform -chdir="$m" validate \
+              && terraform -chdir="$m" test; then
+              echo "ok: $m"
+
+            else
+              echo "::error::$m failed against the latest provider"
+              failed+=("$(basename "$m")")
+            fi
+
+            lock="$m.terraform.lock.hcl"
+
+            if [[ -z $provider && -f $lock ]]; then
+              provider=$(awk '/harleypig\/mxroute/ {f=1}
+                f && /version/ {gsub(/"/, "", $3); print $3; exit}' "$lock")
+            fi
+
+            echo "::endgroup::"
+          done
+
+          echo "provider=${provider:-unknown}" >> "$GITHUB_OUTPUT"
+          echo "failed=${failed[*]}" >> "$GITHUB_OUTPUT"
+          echo "Resolved harleypig/mxroute provider: ${provider:-unknown}"
+
+      - name: fail if any module failed
+        if: steps.loop.outputs.failed != ''
+        env:
+          FAILED: ${{ steps.loop.outputs.failed }}
+        run: |
+          echo "::error::modules failing: $FAILED"
+          exit 1
+
+  # Opens (or comments on) an issue so a failure is visible without the
+  # Actions tab. Scheduled runs only: a PR or manual run reports in place.
+  report:
+    name: report failure
+    needs: test
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: open or update the failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FAILED: ${{ needs.test.outputs.failed }}
+          PROVIDER: ${{ needs.test.outputs.provider }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+
+          body=$(printf '%s\n' \
+            "The scheduled run against the latest published provider failed." \
+            "" \
+            "- Provider resolved: \`harleypig/mxroute\` ${PROVIDER:-unknown}" \
+            "- Failing modules: ${FAILED:-none recorded (see the run log)}" \
+            "- Run: $RUN_URL")
+
+          existing=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" \
+            --json number,title \
+            --jq "[.[] | select(.title == \"$ISSUE_TITLE\")][0].number // empty")
+
+          if [[ -n $existing ]]; then
+            gh issue comment "$existing" --body "$body"
+
+          else
+            gh issue create --title "$ISSUE_TITLE" --label bug --body "$body"
+          fi
