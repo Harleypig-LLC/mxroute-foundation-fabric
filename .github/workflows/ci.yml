@@ -36,6 +36,8 @@ jobs:
           tar -xzf /tmp/tfdocs.tgz -C /tmp terraform-docs
           sudo install /tmp/terraform-docs /usr/local/bin/terraform-docs
           terraform-docs --version
+      - name: Test that bin/build-docs refuses other versions
+        run: tests/build-docs-version.sh
       - name: Install pre-commit
         run: pip install pre-commit
       - name: Run pre-commit (check config)
