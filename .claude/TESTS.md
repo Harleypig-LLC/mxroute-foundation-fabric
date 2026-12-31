@@ -21,6 +21,12 @@ Per module: a valid `command = plan` run (asserting the resource plans and key
 inputs pass through), plus an `expect_failures` run for **each** input
 `validation` block — so every validator has a failing-input regression case.
 
+## The `bin/build-docs` test
+
+`tests/build-docs-version.sh` checks that `bin/build-docs` refuses a
+terraform-docs version other than the pinned one. It is a plain bash script
+that uses a stub `terraform-docs`, and the `checks` CI job runs it.
+
 ## Running
 
 ```sh

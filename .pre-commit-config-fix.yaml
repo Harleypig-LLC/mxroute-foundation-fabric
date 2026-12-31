@@ -25,7 +25,7 @@ repos:
         name: terraform-docs READMEs (regenerate)
         language: script
         entry: bin/build-docs
-        files: (\.tf|\.terraform-docs\.yml)$
+        files: (\.tf|\.terraform-docs\.yml|^bin/build-docs)$
         pass_filenames: false
 
   - repo: https://github.com/igorshubovych/markdownlint-cli

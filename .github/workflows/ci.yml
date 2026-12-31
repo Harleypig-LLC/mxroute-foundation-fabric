@@ -10,7 +10,9 @@ permissions:
 
 env:
   TERRAFORM_VERSION: "1.14.0"
-  TERRAFORM_DOCS_VERSION: "0.20.0"
+  # The version is pinned in bin/build-docs. This is the published checksum of
+  # that version's linux-amd64 tarball; change the two together.
+  TERRAFORM_DOCS_SHA256: "246f1a3211c9dbbed4c4af82b856dbd40acda78816ac8cdb5203c2869b659c76"
 
 jobs:
   checks:
@@ -28,11 +30,14 @@ jobs:
       - name: Install terraform-docs
         run: |
           set -euo pipefail
-          ver="${TERRAFORM_DOCS_VERSION}"
+          ver="$(bin/build-docs --pinned-version)"
           curl -fsSL "https://terraform-docs.io/dl/v${ver}/terraform-docs-v${ver}-linux-amd64.tar.gz" -o /tmp/tfdocs.tgz
+          echo "${TERRAFORM_DOCS_SHA256}  /tmp/tfdocs.tgz" | sha256sum --check -
           tar -xzf /tmp/tfdocs.tgz -C /tmp terraform-docs
           sudo install /tmp/terraform-docs /usr/local/bin/terraform-docs
           terraform-docs --version
+      - name: Test that bin/build-docs refuses other versions
+        run: tests/build-docs-version.sh
       - name: Install pre-commit
         run: pip install pre-commit
       - name: Run pre-commit (check config)
