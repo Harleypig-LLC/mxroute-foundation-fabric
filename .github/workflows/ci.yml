@@ -44,6 +44,8 @@ jobs:
         run: >-
           pip install --require-hashes --only-binary :all:
           -r .github/pre-commit/requirements.txt
+      - name: Test that the trivy hook refuses a finding
+        run: tests/trivy-hook-refuses.sh
       - name: Run pre-commit (check config)
         env:
           # no-commit-to-branch is a local edit-time guard; in CI the commit

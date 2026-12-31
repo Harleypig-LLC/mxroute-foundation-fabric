@@ -1,9 +1,10 @@
-# Keeps the pins current. It does not reach these, which are bumped by hand:
+# Dependabot keeps the pins current, except these, which are bumped by hand:
 # - .pre-commit-config-fix.yaml: every rev. Dependabot reads only
 #   .pre-commit-config.yaml, so after it bumps pre-commit-hooks,
-#   pre-commit-terraform or markdownlint-cli there, make the same bump here.
+#   pre-commit-terraform or markdownlint-cli there, make the same bump in the
+#   fix config.
 # - .pre-commit-config.yaml: the trivy and tflint image tags with their
-#   digests. They are docker_image hooks, not revs.
+#   digests. Those are docker_image hooks, which have no rev.
 # - bin/build-docs: pinned_version, the terraform-docs version. Bump it with
 #   TERRAFORM_DOCS_SHA256 in ci.yml, then run bin/build-docs.
 # - ci.yml and provider-latest.yml: TERRAFORM_VERSION, the same in both, and

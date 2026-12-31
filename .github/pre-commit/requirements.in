@@ -1,5 +1,4 @@
 # The pre-commit release that CI's checks job installs. requirements.txt is
-# compiled from this file with hashes, and Dependabot updates the pair. To
-# bump it by hand, edit this file, then run the command in the header of
-# requirements.txt from this directory, under the Python version named there.
+# compiled from this file with hashes, and Dependabot updates the pair. The
+# steps for a bump by hand are in .claude/CONVENTIONS.md, Toolchain.
 pre-commit==4.7.0

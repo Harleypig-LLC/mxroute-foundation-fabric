@@ -29,14 +29,18 @@ repos:
     hooks:
       # The trivy and tflint images are pinned by tag and digest. Dependabot
       # does not read them, so bump both parts by hand.
+
       # trivy config — terraform misconfiguration scan (Docker image, so no
       # local install and no dev-override needed; it is a static scan). Scoped
       # to the terraform scanner. trivy exits 0 on findings unless --exit-code
       # is set; with it, a finding of any severity fails the hook.
+      # --skip-check-update keeps to the rules built into the pinned image;
+      # otherwise each run downloads the newest, and a new rule could fail CI
+      # with no change here. tests/trivy-hook-refuses.sh tests the refusal.
       - id: trivy-config-terraform
         name: trivy config — terraform misconfig (docker)
         language: docker_image
-        entry: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 config --quiet --exit-code 1 --misconfig-scanners terraform .
+        entry: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 config --quiet --exit-code 1 --skip-check-update --misconfig-scanners terraform .
         files: \.tf$
         pass_filenames: false
       # tflint catches what terraform validate can't (deprecated syntax,
