@@ -28,7 +28,7 @@ env:
 jobs:
   test:
     name: test against latest provider
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       failed: ${{ steps.loop.outputs.failed }}
       provider: ${{ steps.loop.outputs.provider }}
@@ -89,7 +89,7 @@ jobs:
     name: report failure
     needs: test
     if: failure() && github.event_name == 'schedule'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       issues: write

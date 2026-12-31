@@ -135,7 +135,7 @@ N/A. For the Terraform stack, qa-check composes **terraform-review**.
 | 2 | Lint | **Active** | `tflint --recursive` (bundled terraform ruleset, recommended preset, `.tflint.hcl`; no `--init`/`--deep`, credential-free) gated in pre-commit + CI. |
 | 3 | Type-check | **N/A** | HCL. |
 | 4 | Code smell | **Off** | `arch-review` ad hoc. |
-| 5 | Security | **Active** | `trivy config` (terraform misconfig scanner) gated in pre-commit + CI. Secrets: `gitleaks` + `detect-private-key` Active. (trivy has no MXroute-specific policies today, so it is a forward guard; it catches generic HCL misconfig.) |
+| 5 | Security | **Active** | `trivy config` (terraform misconfig scanner) gated in pre-commit + CI; a finding of any severity fails it. Secrets: `gitleaks` + `detect-private-key` Active. (trivy has no MXroute-specific policies today, so it is a forward guard; it catches generic HCL misconfig.) |
 | 6 | Tests | **Active** | Plan-only `.tftest.hcl` per module (`mock_provider`, credential-free). See `TESTS.md`. |
 | 7 | UI/UX | **N/A** | No UI. |
 | 8 | End-to-end | **N/A** | The consuming root config (harleydev) owns real-infra testing. |
