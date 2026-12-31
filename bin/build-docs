@@ -10,12 +10,39 @@
 # Usage:
 #   bin/build-docs            # regenerate every module README in place
 #   bin/build-docs --check    # fail if any README is stale (no writes)
+#   bin/build-docs --pinned-version   # print the terraform-docs version to use
 #
-# Uses a locally installed terraform-docs (see .claude/CONVENTIONS.md).
+# Uses a locally installed terraform-docs (see .claude/CONVENTIONS.md), which
+# must be exactly the pinned version: other versions format the tables
+# differently, so their output would fail the check everywhere else.
 
 set -euo pipefail
 
+# The only place the version is stated; ci.yml reads it with --pinned-version.
+# Raising it also needs the new TERRAFORM_DOCS_SHA256 in ci.yml (CI fails on a
+# mismatch) and a bin/build-docs run to regenerate the READMEs.
+pinned_version="0.25.1"
+
+if [[ "${1:-}" == "--pinned-version" ]]; then
+  echo "$pinned_version"
+  exit 0
+fi
+
 cd "$(git rev-parse --show-toplevel)"
+
+if ! version_line=$(terraform-docs --version); then
+  echo "terraform-docs: cannot run it; install version $pinned_version" >&2
+  exit 1
+fi
+
+# "terraform-docs version v0.25.1 d73141f linux/amd64" -> "0.25.1"
+read -r _ _ found_version _ <<< "$version_line"
+found_version="${found_version#v}"
+
+if [[ "$found_version" != "$pinned_version" ]]; then
+  echo "terraform-docs: found version ${found_version:-unknown}, but this repo requires $pinned_version" >&2
+  exit 1
+fi
 
 check=""
 if [[ "${1:-}" == "--check" ]]; then

@@ -84,15 +84,18 @@ straight from the Registry.
   regenerate hook and the `terraform-docs-check` gate (`bin/build-docs --check`),
   so they cannot drift — it passes `-c .terraform-docs.yml` explicitly, unlike
   the stock `terraform_docs` hook. A module keeps hand-written prose around the
-  generated block.
+  generated block. The script pins the terraform-docs version and refuses to
+  run with any other. CI installs that same version, checked against the
+  `TERRAFORM_DOCS_SHA256` in `ci.yml`. To move to a new version, change the
+  pin and the checksum together, then run `bin/build-docs`.
 
 ## Versioning & tagging
 
 The library versions as **one unit** — a single semver `vMAJOR.MINOR.PATCH`
-covers all modules (matching the provider/`git.md` policy). It is now **stable
-at `v1.x`**: the `0 → 1` jump was made at `v1.0.0`, when the library adopted the
-stable `harleypig/mxroute` provider v1.0.0. From here a breaking
-module-interface change requires a **major** bump, a backward-compatible
+covers all modules, as in the provider's repo and the maintainer's global git
+versioning conventions. It is now **stable at `v1.x`**: the `0 → 1` jump was
+made at `v1.0.0`, when the library adopted the stable `harleypig/mxroute`
+provider v1.0.0. From here a breaking module-interface change requires a **major** bump, a backward-compatible
 feature a **minor**, and a fix a **patch** (the loose `v0.y.z` alpha phase,
 where breakage was expected, is over). Tags are **annotated**, cut at the merge
 commit on `master` (the **release-tag** skill). A consumer pins a module by
