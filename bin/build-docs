@@ -31,11 +31,11 @@ fi
 cd "$(git rev-parse --show-toplevel)"
 
 if ! version_line=$(terraform-docs --version); then
-  echo "terraform-docs: cannot run it; install version $pinned_version" >&2
+  echo "terraform-docs: could not be run; install version $pinned_version" >&2
   exit 1
 fi
 
-# "terraform-docs version v0.25.1 d73141f linux/amd64" -> "0.25.1"
+# "terraform-docs version vX.Y.Z <commit> <platform>" -> "X.Y.Z"
 read -r _ _ found_version _ <<< "$version_line"
 found_version="${found_version#v}"
 

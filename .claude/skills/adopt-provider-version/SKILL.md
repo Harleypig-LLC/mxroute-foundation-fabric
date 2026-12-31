@@ -55,9 +55,6 @@ alone: `>=` already lets consumers and CI use the new release.
 Now that the provider is v1+, a breaking module-interface change requires a
 **major** fabric bump (`.claude/CONVENTIONS.md` *Versioning & tagging*).
 
-History: before v1.0.0 each module carried its own floor, raised only when
-that module needed it (PRs #9, #11, #12). That scheme was retired at v1.0.0.
-
 ## Procedure
 
 ### 1. Establish old → new
@@ -100,8 +97,8 @@ Sort every change into one bucket — the bucket decides what the module needs:
 ### 3. Raise the floor, if the release requires it
 
 If any change landed in the schema-affecting, correctness-fix, or breaking
-buckets, set `version = ">= X.Y.Z"` in **every** module's `provider.tf`, the
-modules that change does not touch included. If none did, change no pin.
+buckets, set `version = ">= X.Y.Z"` in **every** module's `provider.tf`,
+including the modules the change does not touch. If none did, change no pin.
 
 **Carry the *why* in a comment** above the pin of each module whose change
 required the new floor. For example, from the v0.4.0 adoption:
