@@ -1,0 +1,50 @@
+# Dependabot keeps the pins current, except these, which are bumped by hand:
+# - .pre-commit-config-fix.yaml: every rev. Dependabot reads only
+#   .pre-commit-config.yaml, so after it bumps pre-commit-hooks,
+#   pre-commit-terraform or markdownlint-cli there, make the same bump in the
+#   fix config.
+# - .pre-commit-config.yaml: the trivy and tflint image tags with their
+#   digests. Those are docker_image hooks, which have no rev.
+# - bin/build-docs: pinned_version, the terraform-docs version. Bump it with
+#   TERRAFORM_DOCS_SHA256 in ci.yml, then run bin/build-docs.
+# - ci.yml and provider-latest.yml: TERRAFORM_VERSION, the same in both, and
+#   the runner image in every job's runs-on.
+# - ci.yml: python-version. After changing it, recompile
+#   .github/pre-commit/requirements.txt, which is compiled for that version.
+#
+# The terraform ecosystem is left out on purpose: the modules set only a
+# minimum mxroute provider version, and provider-latest.yml tests the newest
+# release every week.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pre-commit:
+        patterns: ["*"]
+
+  # The pre-commit release that CI installs. Dependabot updates
+  # requirements.in and recompiles requirements.txt from it, hashes included.
+  - package-ecosystem: pip
+    directory: /.github/pre-commit
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pip:
+        patterns: ["*"]

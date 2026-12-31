@@ -27,6 +27,13 @@ inputs pass through), plus an `expect_failures` run for **each** input
 terraform-docs version other than the pinned one. It is a plain bash script
 that uses a stub `terraform-docs`, and the `checks` CI job runs it.
 
+## The trivy hook test
+
+`tests/trivy-hook-refuses.sh` checks that the trivy pre-commit hook passes a
+clean file and fails on a planted finding. The modules have no findings, so
+the hook's own CI run cannot show that it is able to fail. It is a plain bash
+script that needs pre-commit and Docker, and the `checks` CI job runs it.
+
 ## Running
 
 ```sh

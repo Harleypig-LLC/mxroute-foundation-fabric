@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 env:
-  TERRAFORM_VERSION: "1.14.0"
+  TERRAFORM_VERSION: "1.14.9"
   # The version is pinned in bin/build-docs. This is the published checksum of
   # that version's linux-amd64 tarball; change the two together.
   TERRAFORM_DOCS_SHA256: "246f1a3211c9dbbed4c4af82b856dbd40acda78816ac8cdb5203c2869b659c76"
@@ -17,14 +17,14 @@ env:
 jobs:
   checks:
     name: checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
           terraform_wrapper: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Install terraform-docs
@@ -39,7 +39,13 @@ jobs:
       - name: Test that bin/build-docs refuses other versions
         run: tests/build-docs-version.sh
       - name: Install pre-commit
-        run: pip install pre-commit
+        # Wheels only: building a source package would fetch build tools that
+        # requirements.txt holds no hashes for.
+        run: >-
+          pip install --require-hashes --only-binary :all:
+          -r .github/pre-commit/requirements.txt
+      - name: Test that the trivy hook refuses a finding
+        run: tests/trivy-hook-refuses.sh
       - name: Run pre-commit (check config)
         env:
           # no-commit-to-branch is a local edit-time guard; in CI the commit
@@ -52,9 +58,9 @@ jobs:
 
   terraform:
     name: terraform
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}

@@ -21,19 +21,26 @@ repos:
       - id: gitleaks
 
   - repo: https://github.com/antonbabenko/pre-commit-terraform
-    rev: v1.99.5
+    rev: v1.110.0
     hooks:
       - id: terraform_fmt
 
   - repo: local
     hooks:
+      # The trivy and tflint images are pinned by tag and digest. Dependabot
+      # does not read them, so bump both parts by hand.
+
       # trivy config — terraform misconfiguration scan (Docker image, so no
       # local install and no dev-override needed; it is a static scan). Scoped
-      # to the terraform scanner.
+      # to the terraform scanner. trivy exits 0 on findings unless --exit-code
+      # is set; with it, a finding of any severity fails the hook.
+      # --skip-check-update keeps to the rules built into the pinned image;
+      # otherwise each run downloads the newest, and a new rule could fail CI
+      # with no change here. tests/trivy-hook-refuses.sh tests the refusal.
       - id: trivy-config-terraform
         name: trivy config — terraform misconfig (docker)
         language: docker_image
-        entry: aquasec/trivy:0.71.2 config --quiet --misconfig-scanners terraform .
+        entry: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 config --quiet --exit-code 1 --skip-check-update --misconfig-scanners terraform .
         files: \.tf$
         pass_filenames: false
       # tflint catches what terraform validate can't (deprecated syntax,
@@ -43,7 +50,7 @@ repos:
       - id: tflint
         name: tflint --recursive (docker)
         language: docker_image
-        entry: ghcr.io/terraform-linters/tflint:v0.63.1 --recursive --no-color
+        entry: ghcr.io/terraform-linters/tflint:v0.66.0@sha256:65b9944a9274c4989492c1d79998c2801664bf8a55fddb4bd3a9e6d73a006ddc --recursive --no-color
         files: \.tf$
         pass_filenames: false
       # Module READMEs are terraform-docs-generated (bin/build-docs). This gate
@@ -64,6 +71,6 @@ repos:
       - id: yamllint
 
   - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.48.0
+    rev: v0.50.1
     hooks:
       - id: markdownlint-docker
