@@ -12,7 +12,7 @@ body:
 
         If the problem is in the underlying `mxroute` provider rather than a
         module's interface, please file it in the
-        [provider repo](https://github.com/harleypig/terraform-provider-mxroute/issues)
+        [provider repo](https://github.com/Harleypig-LLC/terraform-provider-mxroute/issues)
         instead.
   - type: checkboxes
     id: preflight

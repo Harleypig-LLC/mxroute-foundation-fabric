@@ -9,7 +9,7 @@ body:
         Thanks for suggesting an improvement. A module can only expose what the
         `mxroute` provider supports — if your request needs a new resource,
         attribute, or endpoint, it likely depends on a change in the
-        [provider repo](https://github.com/harleypig/terraform-provider-mxroute)
+        [provider repo](https://github.com/Harleypig-LLC/terraform-provider-mxroute)
         (which in turn depends on the
         [MXroute API](https://api.mxroute.com/docs)). Please link the relevant
         provider resource or API endpoint below.

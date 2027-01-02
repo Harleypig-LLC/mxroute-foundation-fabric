@@ -36,7 +36,7 @@ Each module under `modules/` wraps the provider resource of the same name:
 
 ```hcl
 module "domains" {
-  source = "github.com/harleypig/mxroute-foundation-fabric//modules/mxroute_domain?ref=v1.0.0"
+  source = "github.com/Harleypig-LLC/mxroute-foundation-fabric//modules/mxroute_domain?ref=v1.0.0"
 
   domains = {
     primary = { domain = "example.com" }
@@ -65,5 +65,5 @@ terraform -chdir=modules/mxroute_domain test
 See [`.claude/TESTS.md`](.claude/TESTS.md) for the full test layout.
 
 [mx]: https://mxroute.com
-[prov]: https://github.com/harleypig/terraform-provider-mxroute
-[hd]: https://github.com/harleypig/harleydev
+[prov]: https://github.com/Harleypig-LLC/terraform-provider-mxroute
+[hd]: https://github.com/Harleypig-LLC/harleydev
