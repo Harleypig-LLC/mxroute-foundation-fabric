@@ -57,7 +57,7 @@ call manages many domains.
 
 ```hcl
 module "domains" {
-  source = "github.com/harleypig/mxroute-foundation-fabric//modules/mxroute_domain?ref=v1.0.0"
+  source = "github.com/Harleypig-LLC/mxroute-foundation-fabric//modules/mxroute_domain?ref=v1.0.0"
 
   domains = {
     primary = {
@@ -87,7 +87,7 @@ variable "mailbox_passwords" {
 }
 
 module "email_accounts" {
-  source = "github.com/harleypig/mxroute-foundation-fabric//modules/mxroute_email_account?ref=v1.0.0"
+  source = "github.com/Harleypig-LLC/mxroute-foundation-fabric//modules/mxroute_email_account?ref=v1.0.0"
 
   email_accounts = {
     alice = {
@@ -115,7 +115,7 @@ expects every mail domain to accept `postmaster@`.
 
 ```hcl
 module "forwarders" {
-  source = "github.com/harleypig/mxroute-foundation-fabric//modules/mxroute_forwarder?ref=v1.0.0"
+  source = "github.com/Harleypig-LLC/mxroute-foundation-fabric//modules/mxroute_forwarder?ref=v1.0.0"
 
   forwarders = {
     postmaster = {
@@ -169,5 +169,5 @@ own README and examples.
 
 [mx-quick]: https://docs.mxroute.com/docs/quick-setup.html
 [reg]: https://registry.terraform.io/providers/harleypig/mxroute/latest
-[lff]: https://github.com/harleypig/linode-foundation-fabric
+[lff]: https://github.com/Harleypig-LLC/linode-foundation-fabric
 [rfc2142]: https://www.rfc-editor.org/rfc/rfc2142

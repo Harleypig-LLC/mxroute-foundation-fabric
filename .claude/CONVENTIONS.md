@@ -7,7 +7,7 @@ specific to **this** repo and overrides the global config where they differ.
 
 mxroute-foundation-fabric is a **generic, reusable** Terraform module library
 (Cloud Foundation Fabric-style) for MXroute email hosting, built on the
-[`terraform-provider-mxroute`](https://github.com/harleypig/terraform-provider-mxroute)
+[`terraform-provider-mxroute`](https://github.com/Harleypig-LLC/terraform-provider-mxroute)
 provider. It holds **no account-specific configuration** — that lives in the
 consuming root config (harleydev). The standing bias is a clean, validated,
 tested module per provider resource.
